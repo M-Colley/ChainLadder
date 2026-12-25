@@ -78,7 +78,9 @@ tweedieReserve <- function(triangle, var.power=1, link.power=0,
   tr.incr <- if (cum) cum2incr(triangle) else triangle
   
   # create family                            
-  family <- tweedie(var.power=var.power, link.power=link.power)
+  # if var.power is NULL it is estimated below, only linkfun is needed before
+  family <- tweedie(var.power=if (is.null(var.power)) 1.5 else var.power,
+                    link.power=link.power)
   
   # convert to long format
   lda <-  as.data.frame(tr.incr, origin = names(dimnames(tr.incr))[1], 
@@ -230,6 +232,13 @@ tweedieReserve <- function(triangle, var.power=1, link.power=0,
   
   # fit the model
   #glmFit<-glm(value~factor(origin)+factor(dev),family=quasipoisson(log),data=ldaFit)
+  
+  # estimate the index of the variance function
+  if (is.null(var.power)){
+    var.power <- cpglm(as.formula(paste("value ~", design.string)),
+                       link = link.power, data = ldaFit, offset = offset)$p
+    family <- tweedie(var.power=var.power, link.power=link.power)
+  }
   
   if (exposure){
     glmstring <- paste(design.string,", family = family, data=ldaFit,offset=offset")

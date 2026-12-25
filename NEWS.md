@@ -1,6 +1,7 @@
 # ChainLadder 0.2.22
  
 - Fixed typo in one of the warning messages in MultiChainLadder
+- Fixed tweedieReserve() error with var.power = NULL. The index is now estimated with cplm, as documented (#73)
 - Fixed summary.tweedieReserve() error when rereserving = FALSE. Thanks to Mark Colley 
 
 # ChainLadder 0.2.21

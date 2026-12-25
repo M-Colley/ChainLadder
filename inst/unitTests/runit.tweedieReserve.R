@@ -52,3 +52,13 @@ test.summary.tweedieReserve.noRereserving <- function() {
   rep_q <- summary(res, q = c(0.25, 0.75))
   checkEquals(rownames(rep_q$Prediction), c("mean", "sd", "25%", "75%"))
 }
+
+test.tweedieReserve.var.power.NULL <- function() {
+  # p is estimated with cplm, as in glmReserve
+  set.seed(1)
+  res <- tweedieReserve(GenIns, var.power = NULL, nsim = 20,
+                        progressBar = FALSE)
+  ref <- glmReserve(GenIns, var.power = NULL)
+  checkEquals(summary(res)$Diagnostic[["GLMReserve"]],
+              ref$summary["total", "IBNR"], tolerance = 1e-4)
+}
